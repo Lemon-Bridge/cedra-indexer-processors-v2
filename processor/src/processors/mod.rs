@@ -3,6 +3,7 @@ pub mod account_transactions;
 pub mod ans;
 pub mod default;
 pub mod events;
+pub mod bridge_events;
 pub mod fungible_asset;
 pub mod gas_fees;
 pub mod monitoring;

@@ -97,7 +97,7 @@ diesel::table! {
 
 diesel::table! {
     backfill_processor_status (backfill_alias) {
-        #[max_length = 50]
+        #[max_length = 100]
         backfill_alias -> Varchar,
         #[max_length = 50]
         backfill_status -> Varchar,
@@ -123,6 +123,27 @@ diesel::table! {
         failed_proposer_indices -> Jsonb,
         timestamp -> Timestamp,
         inserted_at -> Timestamp,
+    }
+}
+
+diesel::table! {
+    bridge_events (transaction_version, event_index) {
+        transaction_version -> Int8,
+        event_index -> Int8,
+        transaction_block_height -> Int8,
+        block_timestamp -> Timestamptz,
+        sequence_number -> Int8,
+        creation_number -> Int8,
+        account_address -> Text,
+        event_type -> Text,
+        kind -> Text,
+        asset -> Text,
+        from_address -> Nullable<Text>,
+        to_address -> Nullable<Text>,
+        remote_recipient -> Nullable<Text>,
+        amount -> Numeric,
+        nonce -> Numeric,
+        inserted_at -> Timestamptz,
     }
 }
 
@@ -980,7 +1001,7 @@ diesel::table! {
 }
 
 diesel::table! {
-    processor_status (processor) {
+    processor_status (processor, processor) {
         #[max_length = 100]
         processor -> Varchar,
         last_success_version -> Int8,
@@ -1005,19 +1026,27 @@ diesel::table! {
 }
 
 diesel::table! {
-    public_key_auth_keys (auth_key, public_key) {
+    public_key_auth_keys (auth_key, public_key, public_key_type) {
         #[max_length = 500]
         public_key -> Varchar,
         #[max_length = 50]
         public_key_type -> Varchar,
         #[max_length = 66]
         auth_key -> Varchar,
-        #[max_length = 3000]
-        account_public_key -> Nullable<Varchar>,
         is_public_key_used -> Bool,
         last_transaction_version -> Int8,
         #[max_length = 50]
         signature_type -> Varchar,
+        #[max_length = 3000]
+        account_public_key -> Nullable<Varchar>,
+    }
+}
+
+diesel::table! {
+    relayer_status (relayer) {
+        relayer -> Text,
+        last_success_version -> Int8,
+        updated_at -> Timestamptz,
     }
 }
 
@@ -1365,6 +1394,7 @@ diesel::allow_tables_to_appear_in_same_query!(
     auth_key_account_addresses,
     backfill_processor_status,
     block_metadata_transactions,
+    bridge_events,
     coin_activities,
     coin_balances,
     coin_infos,
@@ -1413,6 +1443,7 @@ diesel::allow_tables_to_appear_in_same_query!(
     processor_status,
     proposal_votes,
     public_key_auth_keys,
+    relayer_status,
     signatures,
     spam_assets,
     table_items,

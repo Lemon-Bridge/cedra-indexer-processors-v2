@@ -22,6 +22,7 @@ use crate::{
         account_transactions::account_transactions_processor::AccountTransactionsProcessor,
         ans::ans_processor::AnsProcessor, default::default_processor::DefaultProcessor,
         events::events_processor::EventsProcessor,
+        bridge_events::bridge_events_processor::BridgeEventsProcessor,
         fungible_asset::fungible_asset_processor::FungibleAssetProcessor,
         gas_fees::gas_fee_processor::GasFeeProcessor,
         monitoring::monitoring_processor::MonitoringProcessor,
@@ -72,6 +73,10 @@ impl RunnableConfig for IndexerProcessorConfig {
             ProcessorConfig::EventsProcessor(_) => {
                 let events_processor = EventsProcessor::new(self.clone()).await?;
                 events_processor.run_processor().await
+            },
+            ProcessorConfig::BridgeEventsProcessor(_) => {
+                let bridge_events_processor = BridgeEventsProcessor::new(self.clone()).await?;
+                bridge_events_processor.run_processor().await
             },
             ProcessorConfig::FungibleAssetProcessor(_) => {
                 let fungible_asset_processor = FungibleAssetProcessor::new(self.clone()).await?;
